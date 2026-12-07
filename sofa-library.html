@@ -138,6 +138,22 @@
   .sb-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .fb-sub.zero { opacity: 0.38; }
   .fb-sub.zero.on { opacity: 1; }
+  /* 업데이트 내역 — 사이드바 맨 위 한 줄. 누르면 내역 창이 열린다 */
+  .sb-upd { display: flex; align-items: baseline; gap: 6px; width: calc(100% - 32px); margin: 0 16px 14px; padding: 7px 9px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink-soft);
+    font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
+  .sb-upd:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .sb-upd .d { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .sb-upd .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-upd .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); align-self: center; flex-shrink: 0; display: none; }
+  .sb-upd.new .dot { display: block; }
+  .upd-box { max-width: 560px; }
+  .upd-day { padding: 12px 0; border-top: 1px solid var(--line); }
+  .upd-day:first-child { border-top: none; padding-top: 0; }
+  .upd-day h4 { margin: 0 0 6px; font-size: 13px; }
+  .upd-day ul { margin: 0; padding: 0; list-style: none; }
+  .upd-day li { display: flex; gap: 8px; font-size: 13px; line-height: 1.55; color: var(--ink); }
+  .upd-day li .k { flex-shrink: 0; width: 34px; font-size: 11px; line-height: 20px; color: var(--ink-soft); }
   .sb-div { border: none; border-top: 1px solid var(--line); margin: 0 16px 16px; }
 
   /* ---- Main grid ---- */
@@ -463,6 +479,7 @@
 <div class="layout">
   <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
   <aside class="sidebar" id="sidebar">
+    <button class="sb-upd" id="updBtn" title="업데이트 내역"><span class="dot"></span><span class="d" id="updDate"></span><span class="t" id="updText"></span></button>
     <div class="sb-sec">
       <button class="sb-head" id="yearHead"></button>
       <div id="yearList"></div>
@@ -531,6 +548,12 @@
     <button class="go" id="cmpGo">비교하기</button>
     <button class="sub" id="cmpExport">엑셀로 저장</button>
     <button class="sub" id="cmpClear">비우기</button>
+  </div>
+  <div class="cmp-bg" id="updBg">
+    <div class="cmp-box upd-box">
+      <div class="cmp-head"><h3>업데이트 내역</h3><button class="gb-btn" id="updClose">닫기</button></div>
+      <div id="updBody"></div>
+    </div>
   </div>
   <div class="cmp-bg" id="cmpBg">
     <div class="cmp-box">
@@ -1523,6 +1546,37 @@
     state.q = e.target.value;
     renderGrid();
   });
+
+  // ---- 업데이트 내역 ----
+  // 맨 위 날짜와 첫 항목을 사이드바 한 줄로 보이고, 누르면 날짜별 내역 창을 연다.
+  // 마지막으로 열어 본 날짜를 기억해 두고, 그 뒤에 새 내역이 있으면 작은 점만 찍는다.
+  const CHANGELOG = [{"date": "2026-12-07", "items": [{"kind": "add", "text": "비초에(Vitsœ) 620 체어 프로그램 3건 — 디터 람스, 1962"}, {"kind": "ui", "text": "업데이트 내역을 볼 수 있게 했습니다"}]}, {"date": "2026-11-13", "items": [{"kind": "fix", "text": "디자이너 표기 정리 — 글렌 올리버 뢰브"}]}, {"date": "2026-11-11", "items": [{"kind": "ui", "text": "분류 축 개편 — Category · Build · Cover · Size · Base · Material"}, {"kind": "ui", "text": "분류 칸을 접어 두고 브랜드만 펼쳐 열기"}, {"kind": "ui", "text": "디자이너 이름으로도 검색"}, {"kind": "ui", "text": "카드의 브랜드 로고를 제품명 위로"}, {"kind": "fix", "text": "오세아니아(Jardan)를 아시아로 묶음 · 스트레스리스 외피를 Leather로"}]}, {"date": "2026-11-10", "items": [{"kind": "add", "text": "1인 소파를 수집 범위에 넣음 — 폴트로나 프라우 1인 43건"}, {"kind": "add", "text": "스트레스리스 1인 리클라이너 23건"}]}, {"date": "2026-11-02", "items": [{"kind": "ui", "text": "정렬 · 비교 · 엑셀 내보내기"}, {"kind": "ui", "text": "베이스·가격 필터와 화면 안 분류 수정"}]}, {"date": "2026-10-19", "items": [{"kind": "add", "text": "리츠웰(Ritzwell) 9건 · 타임앤스타일(Time & Style) 21건"}]}, {"date": "2026-10-01", "items": [{"kind": "add", "text": "브륄(Brühl) 30건"}]}, {"date": "2026-09-28", "items": [{"kind": "add", "text": "마루니 4건 · 비카르베 17건 · 데스커 2건"}]}, {"date": "2026-09-23", "items": [{"kind": "add", "text": "국내 — 자코모 30 · 에싸 33 · 까사미아 28 · 현대리바트 29 · 잭슨카멜레온 8 · 무니토 7 · 바이헤이데이 4"}, {"kind": "add", "text": "스트레스리스 14 · 프로핌 8 · 콜렉시욘 37 · 인클라스 12 · 에스파티오 12 · 포르마 싱코 2 · 카메리치 26 · 브루너 11 · 악티우 5 · 카일하우어 29 · 데이비스 17"}, {"kind": "ui", "text": "지역에 한국을 따로 둠"}]}, {"date": "2026-09-22", "items": [{"kind": "add", "text": "번하트 디자인 33 · 코얼레스 12 · 빌크한 2 · 제두스 7 · 페드랄리 25 · 오펙트 10 · 알러뮤어 20 · 오렌지박스 9 · 네이트원 13 · 이노베이션 리빙 42 · 베네 13 · 아르퍼 11 · 이토키 25"}, {"kind": "fix", "text": "출시 연도 291건 보충 — 확보율 45% → 69%"}]}, {"date": "2026-09-21", "items": [{"kind": "add", "text": "국내 — 퍼시스 7 · 한샘 22 · 일룸 25 · 알로소 12 · 코쿠요 11"}, {"kind": "add", "text": "북미 — 허먼밀러 19 · 스틸케이스 22 · 헤이워스 11 · 테크니온 17"}, {"kind": "add", "text": "유럽 — 에드라 13 · 박스터 31 · 아르플렉스 32 · 디트레 31 · 레마 22 · MDF 14 · COR 16 · 롤프벤츠 19 · 코이노르 45 · 드세데 26 · 비트만 32 · 야단 22"}]}, {"date": "2026-09-18", "items": [{"kind": "add", "text": "&Tradition 19 · 볼리아 23 · 자노타 14"}]}, {"date": "2026-09-16", "items": [{"kind": "add", "text": "몰테니 19 · 월터 놀 31 · 놀 11 · HAY 10 · 무토 21 · 노만 코펜하겐 10 · 구비 14"}]}];
+  (function initUpdates() {
+    const btn = document.getElementById("updBtn");
+    if (!CHANGELOG.length) { btn.style.display = "none"; return; }
+    const KIND = { add: "추가", fix: "정리", ui: "화면" };
+    const md = (d) => { const [, m, dd] = d.split("-"); return Number(m) + "." + Number(dd); };
+    const top = CHANGELOG[0];
+    document.getElementById("updDate").textContent = md(top.date) + " 업데이트";
+    document.getElementById("updText").textContent = top.items.map(i => i.text.split(" — ")[0]).join(" · ");
+    const SEEN = "sofaLibUpdSeen";
+    let seen = ""; try { seen = localStorage.getItem(SEEN) || ""; } catch (e) {}
+    if (seen < top.date) btn.classList.add("new");
+    const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    document.getElementById("updBody").innerHTML = CHANGELOG.map(e =>
+      `<div class="upd-day"><h4>${e.date.replace(/-/g, ".")}</h4><ul>` +
+      e.items.map(i => `<li><span class="k">${KIND[i.kind] || ""}</span><span>${esc(i.text)}</span></li>`).join("") +
+      `</ul></div>`).join("");
+    const bg = document.getElementById("updBg");
+    btn.addEventListener("click", () => {
+      bg.classList.add("open");
+      btn.classList.remove("new");
+      try { localStorage.setItem(SEEN, top.date); } catch (e) {}
+    });
+    document.getElementById("updClose").addEventListener("click", () => bg.classList.remove("open"));
+    bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") bg.classList.remove("open"); });
+  })();
 
   refresh();
   initServerEdit();
